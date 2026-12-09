@@ -127,18 +127,20 @@ Java event-handling methods are used to process user inputs and perform contact 
 
 ## JAVA PROGRAM
 
-package com.example.oopsexp2;
+package com.example.addressbook;
 
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.database.Cursor;
+import android.graphics.Color;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -181,23 +183,21 @@ public class MainActivity extends Activity {
 
         saveButton.setOnClickListener(v -> saveContact());
 
-        contactList.setOnItemClickListener(
-                (parent, view, position, id) -> editContact(position)
-        );
+        contactList.setOnItemClickListener((parent, view,
+                                            position, id) -> {
+            editContact(position);
+        });
 
         contactList.setOnItemLongClickListener(
                 (parent, view, position, id) -> {
                     confirmDelete(position);
                     return true;
-                }
-        );
+                });
 
         loadContacts();
     }
 
-    // Save contact
     private void saveContact() {
-
         String name = nameInput.getText().toString().trim();
         String phone = phoneInput.getText().toString().trim();
         String email = emailInput.getText().toString().trim();
@@ -210,7 +210,8 @@ public class MainActivity extends Activity {
             return;
         }
 
-        boolean result = db.addContact(name, phone, email, address);
+        boolean result = db.addContact(
+                name, phone, email, address);
 
         if (result) {
             Toast.makeText(this, "Contact saved",
@@ -224,16 +225,12 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Display contacts
     private void loadContacts() {
-
         contacts.clear();
         contactIds.clear();
 
         try (Cursor cursor = db.getContacts()) {
-
             while (cursor.moveToNext()) {
-
                 int id = cursor.getInt(
                         cursor.getColumnIndexOrThrow("id"));
 
@@ -260,38 +257,28 @@ public class MainActivity extends Activity {
         adapter.notifyDataSetChanged();
     }
 
-    // Clear input fields
     private void clearFields() {
-
         nameInput.setText("");
         phoneInput.setText("");
         emailInput.setText("");
         addressInput.setText("");
-
         nameInput.requestFocus();
     }
 
-    // Select contact for editing
     private void editContact(int position) {
-
         int id = contactIds.get(position);
 
         try (Cursor cursor = db.getContacts()) {
-
             while (cursor.moveToNext()) {
-
                 if (cursor.getInt(
                         cursor.getColumnIndexOrThrow("id")) == id) {
 
                     String name = cursor.getString(
                             cursor.getColumnIndexOrThrow("name"));
-
                     String phone = cursor.getString(
                             cursor.getColumnIndexOrThrow("phone"));
-
                     String email = cursor.getString(
                             cursor.getColumnIndexOrThrow("email"));
-
                     String address = cursor.getString(
                             cursor.getColumnIndexOrThrow("address"));
 
@@ -302,7 +289,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Edit contact dialog
     private void showEditDialog(int id, String name,
                                 String phone, String email,
                                 String address) {
@@ -329,13 +315,11 @@ public class MainActivity extends Activity {
                 .create();
 
         dialog.setOnShowListener(d -> {
-
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setOnClickListener(v -> {
 
                         String newName = editName.getText()
                                 .toString().trim();
-
                         String newPhone = editPhone.getText()
                                 .toString().trim();
 
@@ -356,10 +340,8 @@ public class MainActivity extends Activity {
 
                         if (updated) {
                             loadContacts();
-
                             Toast.makeText(this, "Contact updated",
                                     Toast.LENGTH_SHORT).show();
-
                             dialog.dismiss();
                         } else {
                             Toast.makeText(this, "Update failed",
@@ -371,33 +353,25 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
-    // Create edit fields
     private EditText makeField(String hint, String value) {
-
         EditText field = new EditText(this);
         field.setHint(hint);
         field.setText(value);
-
         field.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-
         return field;
     }
 
-    // Delete contact
     private void confirmDelete(int position) {
-
         int id = contactIds.get(position);
 
         new AlertDialog.Builder(this)
                 .setTitle("Delete Contact")
                 .setMessage("Do you want to delete this contact?")
                 .setPositiveButton("Delete", (dialog, which) -> {
-
                     if (db.deleteContact(id)) {
                         loadContacts();
-
                         Toast.makeText(this,
                                 "Contact deleted",
                                 Toast.LENGTH_SHORT).show();
@@ -413,16 +387,14 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (db != null) {
-            db.close();
-        }
+        db.close();
         super.onDestroy();
     }
 }
-
 ## DATABASE
 
-package com.example.oopsexp2;
+
+package com.example.addressbook;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -452,9 +424,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public boolean addContact(String name, String phone,
                               String email, String address) {
-
         SQLiteDatabase db = getWritableDatabase();
-
         ContentValues values = new ContentValues();
         values.put("name", name);
         values.put("phone", phone);
@@ -472,7 +442,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public boolean updateContact(int id, String name,
                                  String phone, String email,
                                  String address) {
-
         ContentValues values = new ContentValues();
         values.put("name", name);
         values.put("phone", phone);
@@ -489,8 +458,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "contacts", "id=?",
                 new String[]{String.valueOf(id)}) > 0;
     }
-}
 
+    @Override
+    public void onConfigure(SQLiteDatabase db) {
+        super.onConfigure(db);
+        db.setForeignKeyConstraintsEnabled(true);
+    }
+}
 
 # EXPECTED OUTPUT
 ADDRESS BOOK APPLICATION
