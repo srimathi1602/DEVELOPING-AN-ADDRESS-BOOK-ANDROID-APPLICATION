@@ -127,20 +127,20 @@ Java event-handling methods are used to process user inputs and perform contact 
 
 ## JAVA PROGRAM
 
-package com.example.addressbook;
+## JAVA PROGRAM
+
+```java
+package com.example.oopsexp2;
 
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.database.Cursor;
-import android.graphics.Color;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -148,7 +148,6 @@ import java.util.ArrayList;
 public class MainActivity extends Activity {
 
     EditText nameInput, phoneInput, emailInput, addressInput;
-    Button saveButton;
     ListView contactList;
 
     DatabaseHelper db;
@@ -165,13 +164,13 @@ public class MainActivity extends Activity {
         phoneInput = findViewById(R.id.phoneInput);
         emailInput = findViewById(R.id.emailInput);
         addressInput = findViewById(R.id.addressInput);
-        saveButton = findViewById(R.id.saveButton);
+
         contactList = findViewById(R.id.contactList);
 
         db = new DatabaseHelper(this);
 
-        contacts = new ArrayList<>();
         contactIds = new ArrayList<>();
+        contacts = new ArrayList<>();
 
         adapter = new ArrayAdapter<>(
                 this,
@@ -181,23 +180,28 @@ public class MainActivity extends Activity {
 
         contactList.setAdapter(adapter);
 
-        saveButton.setOnClickListener(v -> saveContact());
+        findViewById(R.id.saveButton).setOnClickListener(
+                v -> saveContact()
+        );
 
-        contactList.setOnItemClickListener((parent, view,
-                                            position, id) -> {
-            editContact(position);
-        });
+        contactList.setOnItemClickListener(
+                (parent, view, position, id) ->
+                        editContact(position)
+        );
 
         contactList.setOnItemLongClickListener(
                 (parent, view, position, id) -> {
-                    confirmDelete(position);
+                    deleteContact(position);
                     return true;
-                });
+                }
+        );
 
         loadContacts();
     }
 
+    // Add Contact
     private void saveContact() {
+
         String name = nameInput.getText().toString().trim();
         String phone = phoneInput.getText().toString().trim();
         String email = emailInput.getText().toString().trim();
@@ -211,96 +215,118 @@ public class MainActivity extends Activity {
         }
 
         boolean result = db.addContact(
-                name, phone, email, address);
+                name, phone, email, address
+        );
 
         if (result) {
-            Toast.makeText(this, "Contact saved",
+            Toast.makeText(this,
+                    "Contact Saved Successfully",
                     Toast.LENGTH_SHORT).show();
 
             clearFields();
             loadContacts();
         } else {
-            Toast.makeText(this, "Unable to save contact",
+            Toast.makeText(this,
+                    "Unable to Save Contact",
                     Toast.LENGTH_SHORT).show();
         }
     }
 
+    // Display Contacts
     private void loadContacts() {
+
         contacts.clear();
         contactIds.clear();
 
         try (Cursor cursor = db.getContacts()) {
+
             while (cursor.moveToNext()) {
+
                 int id = cursor.getInt(
-                        cursor.getColumnIndexOrThrow("id"));
+                        cursor.getColumnIndexOrThrow("id")
+                );
 
                 String name = cursor.getString(
-                        cursor.getColumnIndexOrThrow("name"));
+                        cursor.getColumnIndexOrThrow("name")
+                );
 
                 String phone = cursor.getString(
-                        cursor.getColumnIndexOrThrow("phone"));
+                        cursor.getColumnIndexOrThrow("phone")
+                );
 
                 String email = cursor.getString(
-                        cursor.getColumnIndexOrThrow("email"));
+                        cursor.getColumnIndexOrThrow("email")
+                );
 
                 String address = cursor.getString(
-                        cursor.getColumnIndexOrThrow("address"));
+                        cursor.getColumnIndexOrThrow("address")
+                );
 
                 contactIds.add(id);
 
-                contacts.add(name + "\nPhone: " + phone
-                        + "\nEmail: " + email
-                        + "\nAddress: " + address);
+                contacts.add(
+                        "Name: " + name +
+                        "\nPhone: " + phone +
+                        "\nEmail: " + email +
+                        "\nAddress: " + address
+                );
             }
         }
 
         adapter.notifyDataSetChanged();
     }
 
+    // Clear Input Fields
     private void clearFields() {
         nameInput.setText("");
         phoneInput.setText("");
         emailInput.setText("");
         addressInput.setText("");
-        nameInput.requestFocus();
     }
 
+    // Edit Contact
     private void editContact(int position) {
+
         int id = contactIds.get(position);
 
-        try (Cursor cursor = db.getContacts()) {
-            while (cursor.moveToNext()) {
-                if (cursor.getInt(
-                        cursor.getColumnIndexOrThrow("id")) == id) {
+        try (Cursor cursor = db.getContactById(id)) {
 
-                    String name = cursor.getString(
-                            cursor.getColumnIndexOrThrow("name"));
-                    String phone = cursor.getString(
-                            cursor.getColumnIndexOrThrow("phone"));
-                    String email = cursor.getString(
-                            cursor.getColumnIndexOrThrow("email"));
-                    String address = cursor.getString(
-                            cursor.getColumnIndexOrThrow("address"));
+            if (cursor.moveToFirst()) {
 
-                    showEditDialog(id, name, phone, email, address);
-                    return;
-                }
+                String name = cursor.getString(
+                        cursor.getColumnIndexOrThrow("name")
+                );
+
+                String phone = cursor.getString(
+                        cursor.getColumnIndexOrThrow("phone")
+                );
+
+                String email = cursor.getString(
+                        cursor.getColumnIndexOrThrow("email")
+                );
+
+                String address = cursor.getString(
+                        cursor.getColumnIndexOrThrow("address")
+                );
+
+                showEditDialog(id, name, phone, email, address);
             }
         }
     }
 
-    private void showEditDialog(int id, String name,
-                                String phone, String email,
-                                String address) {
+    // Edit Contact Dialog
+    private void showEditDialog(
+            int id, String name, String phone,
+            String email, String address) {
 
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(32, 8, 32, 0);
 
-        EditText editName = makeField("Name", name);
-        EditText editPhone = makeField("Phone", phone);
-        EditText editEmail = makeField("Email", email);
-        EditText editAddress = makeField("Address", address);
+        EditText editName = createField("Name", name);
+        EditText editPhone = createField("Phone", phone);
+        EditText editEmail = createField("Email", email);
+        EditText editAddress = createField("Address", address);
 
         layout.addView(editName);
         layout.addView(editPhone);
@@ -315,69 +341,73 @@ public class MainActivity extends Activity {
                 .create();
 
         dialog.setOnShowListener(d -> {
+
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setOnClickListener(v -> {
 
-                        String newName = editName.getText()
-                                .toString().trim();
-                        String newPhone = editPhone.getText()
-                                .toString().trim();
+                String newName = editName.getText()
+                        .toString().trim();
 
-                        if (newName.isEmpty() || newPhone.isEmpty()) {
-                            Toast.makeText(this,
-                                    "Name and phone are required",
-                                    Toast.LENGTH_SHORT).show();
-                            return;
-                        }
+                String newPhone = editPhone.getText()
+                        .toString().trim();
 
-                        boolean updated = db.updateContact(
-                                id,
-                                newName,
-                                newPhone,
-                                editEmail.getText().toString().trim(),
-                                editAddress.getText().toString().trim()
-                        );
+                if (newName.isEmpty() || newPhone.isEmpty()) {
+                    Toast.makeText(this,
+                            "Name and phone are required",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
 
-                        if (updated) {
-                            loadContacts();
-                            Toast.makeText(this, "Contact updated",
-                                    Toast.LENGTH_SHORT).show();
-                            dialog.dismiss();
-                        } else {
-                            Toast.makeText(this, "Update failed",
-                                    Toast.LENGTH_SHORT).show();
-                        }
-                    });
+                boolean updated = db.updateContact(
+                        id,
+                        newName,
+                        newPhone,
+                        editEmail.getText().toString().trim(),
+                        editAddress.getText().toString().trim()
+                );
+
+                if (updated) {
+                    loadContacts();
+                    Toast.makeText(this,
+                            "Contact Updated",
+                            Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                }
+            });
         });
 
         dialog.show();
     }
 
-    private EditText makeField(String hint, String value) {
+    private EditText createField(String hint, String value) {
+
         EditText field = new EditText(this);
         field.setHint(hint);
         field.setText(value);
+
         field.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+
         return field;
     }
 
-    private void confirmDelete(int position) {
+    // Delete Contact
+    private void deleteContact(int position) {
+
         int id = contactIds.get(position);
 
         new AlertDialog.Builder(this)
                 .setTitle("Delete Contact")
-                .setMessage("Do you want to delete this contact?")
+                .setMessage("Are you sure you want to delete?")
                 .setPositiveButton("Delete", (dialog, which) -> {
+
                     if (db.deleteContact(id)) {
                         loadContacts();
+
                         Toast.makeText(this,
-                                "Contact deleted",
-                                Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(this,
-                                "Delete failed",
+                                "Contact Deleted",
                                 Toast.LENGTH_SHORT).show();
                     }
                 })
@@ -387,14 +417,18 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        db.close();
+        if (db != null) {
+            db.close();
+        }
         super.onDestroy();
     }
 }
+
+```
 ## DATABASE
 
-
-package com.example.addressbook;
+```
+package com.example.oopsexp2;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -404,28 +438,45 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
+    private static final String DATABASE_NAME = "AddressBook.db";
+    private static final int DATABASE_VERSION = 1;
+
     public DatabaseHelper(Context context) {
-        super(context, "AddressBook.db", null, 1);
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE contacts (" +
+
+        String query = "CREATE TABLE contacts (" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "name TEXT, phone TEXT, email TEXT, address TEXT)");
+                "name TEXT, " +
+                "phone TEXT, " +
+                "email TEXT, " +
+                "address TEXT)";
+
+        db.execSQL(query);
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db,
-                          int oldVersion, int newVersion) {
+    public void onUpgrade(
+            SQLiteDatabase db,
+            int oldVersion,
+            int newVersion) {
+
         db.execSQL("DROP TABLE IF EXISTS contacts");
         onCreate(db);
     }
 
-    public boolean addContact(String name, String phone,
-                              String email, String address) {
+    // Insert Contact
+    public boolean addContact(
+            String name, String phone,
+            String email, String address) {
+
         SQLiteDatabase db = getWritableDatabase();
+
         ContentValues values = new ContentValues();
+
         values.put("name", name);
         values.put("phone", phone);
         values.put("email", email);
@@ -434,37 +485,55 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.insert("contacts", null, values) != -1;
     }
 
+    // Retrieve All Contacts
     public Cursor getContacts() {
+
         return getReadableDatabase().rawQuery(
-                "SELECT * FROM contacts ORDER BY name", null);
+                "SELECT * FROM contacts ORDER BY name",
+                null
+        );
     }
 
-    public boolean updateContact(int id, String name,
-                                 String phone, String email,
-                                 String address) {
+    // Retrieve Contact by ID
+    public Cursor getContactById(int id) {
+
+        return getReadableDatabase().rawQuery(
+                "SELECT * FROM contacts WHERE id=?",
+                new String[]{String.valueOf(id)}
+        );
+    }
+
+    // Update Contact
+    public boolean updateContact(
+            int id, String name, String phone,
+            String email, String address) {
+
         ContentValues values = new ContentValues();
+
         values.put("name", name);
         values.put("phone", phone);
         values.put("email", email);
         values.put("address", address);
 
         return getWritableDatabase().update(
-                "contacts", values, "id=?",
-                new String[]{String.valueOf(id)}) > 0;
+                "contacts",
+                values,
+                "id=?",
+                new String[]{String.valueOf(id)}
+        ) > 0;
     }
 
+    // Delete Contact
     public boolean deleteContact(int id) {
-        return getWritableDatabase().delete(
-                "contacts", "id=?",
-                new String[]{String.valueOf(id)}) > 0;
-    }
 
-    @Override
-    public void onConfigure(SQLiteDatabase db) {
-        super.onConfigure(db);
-        db.setForeignKeyConstraintsEnabled(true);
+        return getWritableDatabase().delete(
+                "contacts",
+                "id=?",
+                new String[]{String.valueOf(id)}
+        ) > 0;
     }
 }
+```
 
 # EXPECTED OUTPUT
 ADDRESS BOOK APPLICATION
