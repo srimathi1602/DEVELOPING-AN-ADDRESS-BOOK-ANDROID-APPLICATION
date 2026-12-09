@@ -422,7 +422,6 @@ public class MainActivity extends Activity {
 
 ## DATABASE
 
-
 package com.example.oopsexp2;
 
 import android.content.ContentValues;
@@ -491,7 +490,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(id)}) > 0;
     }
 }
-
 
 
 # EXPECTED OUTPUT
